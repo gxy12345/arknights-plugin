@@ -5173,6 +5173,38 @@
                 "",
                 "X"
             ]
+        },
+        "char_4241_renatu": {
+            "id": "char_4241_renatu",
+            "prof": "MEDIC",
+            "subProf": "incantationmedic",
+            "name": "初旬",
+            "rarity": 5,
+            "modules": [
+                "",
+                "X"
+            ]
+        },
+        "char_4240_roland": {
+            "id": "char_4240_roland",
+            "prof": "SNIPER",
+            "subProf": "mechanizedrifleman",
+            "name": "罗兰",
+            "rarity": 5,
+            "modules": [
+                ""
+            ]
+        },
+        "char_4152_morphs": {
+            "id": "char_4152_morphs",
+            "prof": "CASTER",
+            "subProf": "soulcaster",
+            "name": "莫菲丝",
+            "rarity": 6,
+            "modules": [
+                "",
+                "X"
+            ]
         }
     }
 }
