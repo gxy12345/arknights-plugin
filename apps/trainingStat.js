@@ -2,6 +2,7 @@ import fs from 'fs'
 import path from 'path'
 import { rulePrefix, get_name_from_nickname } from '../utils/common.js'
 import runtimeRender from '../utils/runtimeRender.js'
+import { getOperatorStatistics } from '../model/yituliu.js'
 
 const _path = process.cwd()
 
@@ -72,14 +73,14 @@ export class TrainingStat extends plugin {
 
             // 如果缓存中没有，则从API获取
             if (!responseData) {
-                const response = await fetch('https://backend.yituliu.cn/survey/operator/result/v2')
-                if (!response.ok) {
+                try {
+                    responseData = { operators: await getOperatorStatistics(), fetchTime: Date.now() }
+                } catch (error) {
+                    logger.error('[养成统计] 获取数据失败:', error)
                     await this.reply('获取数据失败，请稍后再试')
                     return true
                 }
 
-                responseData = await response.json()
-                
                 // 保存到Redis缓存，设置过期时间为10分钟（600秒）
                 try {
                     await redis.set(cacheKey, JSON.stringify(responseData), { EX: 600 })
@@ -89,13 +90,8 @@ export class TrainingStat extends plugin {
                 }
             }
             
-            if (responseData.code !== 200 || !responseData.data) {
-                await this.reply('获取数据失败，服务器返回异常')
-                return true
-            }
-
             // 查找对应干员的数据
-            const operatorData = responseData.data.result.find(item => item.charId === charId)
+            const operatorData = responseData.operators.find(item => item.charId === charId)
             if (!operatorData) {
                 await this.reply(`暂无 ${char_name} 的养成统计数据`)
                 return true
@@ -103,12 +99,12 @@ export class TrainingStat extends plugin {
 
             // 处理数据
             const charInfo = characterInfo.character_info[charId]
-            const statsData = this.processStatData(operatorData, charInfo, responseData.data.recordType)
+            const statsData = this.processStatData(operatorData, charInfo)
 
             // 渲染图片
             await runtimeRender(this.e, 'trainingStat/trainingStat', {
                 data: statsData,
-                updateTime: new Date(responseData.data.createTime).toLocaleString('zh-CN')
+                updateTime: new Date(responseData.fetchTime).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })
             }, { e: this.e })
             return true
         } catch (error) {
@@ -118,7 +114,7 @@ export class TrainingStat extends plugin {
         }
     }
 
-    processStatData(operatorData, charInfo, recordType) {
+    processStatData(operatorData, charInfo) {
         // 计算拥有率
         const ownRate = ((operatorData.own / operatorData.sampleSize) * 100).toFixed(2)
 

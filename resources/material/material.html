@@ -12,7 +12,7 @@
 <div class="material-container">
     {{each rcmd_result_list item idx}}
     <div class="material-card">
-        <div class="material-image" style="background-image: url('{{pluResPath}}/gameData/material/{{item.itemType}}.png');"></div>
+        <div class="material-image" style="background-image: url('{{if item.iconUrl}}{{item.iconUrl}}{{else}}{{pluResPath}}/gameData/material/{{item.itemType}}.png{{/if}}');"></div>
         <div class="material-info">
             <h3>{{item.itemType}}</h3>
             <table>
@@ -39,8 +39,8 @@
 </div>
 
 <div class="data-source-container">
-    <div>数据来源：ytl.viktorlab.cn</div>
-    <div>更新时间：{{updateTime}}</div>
+    <div>数据来源：ark.yituliu.cn</div>
+    <div>获取时间：{{updateTime}}</div>
 </div>
 
 <div class="text-container">
